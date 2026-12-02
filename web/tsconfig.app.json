@@ -7,5 +7,5 @@
     "jsxImportSource": "preact"
   },
   "include": ["app", "core"],
-  "exclude": ["app/sw.ts"]
+  "exclude": ["app/sw.ts", "core/**/*.test.ts", "core/**/*.testutil.ts"]
 }

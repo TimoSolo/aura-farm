@@ -26,8 +26,12 @@ export default tseslint.config(
     // The house rule (CLAUDE.md, web/SPEC.md §3): core decides, app draws, plays, schedules and stores. core never
     // imports from app and never touches the browser, so it runs in vitest, the Worker and the page alike.
     files: ['core/**/*.ts'],
+    ignores: ['core/**/*.test.ts', 'core/**/*.testutil.ts'],
     rules: {
-      'no-restricted-imports': ['error', { patterns: ['**/app/**', '../app', '**/worker/**', 'preact', 'preact/*'] }],
+      'no-restricted-imports': [
+        'error',
+        { patterns: ['**/app/**', '../app', '**/worker/**', 'preact', 'preact/*', 'node:*'] },
+      ],
       'no-restricted-globals': [
         'error',
         ...['window', 'document', 'navigator', 'self', 'location', 'localStorage', 'sessionStorage', 'indexedDB',

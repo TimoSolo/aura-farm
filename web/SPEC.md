@@ -1,6 +1,6 @@
 # Aura Farm for the web: spec
 
-**Status: Draft, 2 Dec 2026. Owner: Tim.** W0 (the scaffold) is built; the rest is not. Decisions still open are in §15.
+**Status: Draft, 2 Dec 2026. Owner: Tim.** W0 (the scaffold) and W1 (`core`) are built; the rest is not. Decisions still open are in §15.
 
 This is a port of the Android app in this repository (`android/`, v0.7.0) to an installable web app (a PWA). The aim is to reach
 iPhones and anyone who won't sideload an APK. It is not a rewrite of the product. What the app does, the form rules and the visual
@@ -75,6 +75,21 @@ names, so a change on one side can be found and copied to the other.
 verdicts, the video landmarks) are read in place by the vitest suite, and the TypeScript port must give the same verdicts and
 events as the Kotlin tests assert. Port each Kotlin test file alongside its source file. Any threshold change is made in Kotlin and
 TypeScript in the same pull request, with the evidence in both comments.
+
+**How the port stays exact** (as built in W1):
+
+- **Float.** Kotlin's `Float` is 32-bit and much of `core` computes in it (the tracker's filter, the aura, the green zone,
+  every landmark). The port rounds each such step with `f32` (`Math.fround`), so the tracker's smoothed signal is the same
+  number on both sides, not a close one. Landmarks are made with `landmark(x, y, …)`, which rounds them as Kotlin stores them.
+- **Number formatting.** Java's `"%.2f"` rounds half-up on the shortest decimal form; `toFixed` does not. `formatFixed` in
+  `core/jvm.ts` follows Java, so the files the two apps write are byte for byte the same.
+- **Dates.** `java.time` is replaced by `core/time.ts`: `Instant` keeps nanoseconds (sessions are matched on their start time
+  when backups merge, so it must survive a round trip exactly); a `LocalDate` is its ISO string; zones come from `Intl`, with
+  java.time's rules for the hour that DST skips or repeats.
+- **Checked against Java itself.** `core/testdata/java-reference.txt` holds about 14,000 answers from a real JVM for the
+  formatting, float parsing, `exp` and `hypot` rounded to float, `Instant` text and zone rules; `jvm-parity.test.ts` compares the
+  port with every one. Regenerate it with `java web/core/testdata/JavaReference.java > web/core/testdata/java-reference.txt`.
+- Every Kotlin test is ported under the same name (`it('aRealLapseWarnsThen…')`), so a test on one side can be found on the other.
 
 ## 5. Camera and pose detection
 

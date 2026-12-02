@@ -7,12 +7,13 @@
     "build": "vite build",
     "preview": "npm run build && wrangler dev",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.core.json && tsc -p tsconfig.app.json && tsc -p tsconfig.sw.json && tsc -p tsconfig.worker.json && tsc -p tsconfig.node.json",
+    "typecheck": "tsc -p tsconfig.core.json && tsc -p tsconfig.test.json && tsc -p tsconfig.app.json && tsc -p tsconfig.sw.json && tsc -p tsconfig.worker.json && tsc -p tsconfig.node.json",
     "lint": "eslint .",
     "check": "npm run typecheck && npm run lint && npm test && npm run build",
     "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
+    "fflate": "^0.8.3",
     "preact": "^11.2.0"
   },
   "devDependencies": {

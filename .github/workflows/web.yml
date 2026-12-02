@@ -9,7 +9,7 @@ on:
       - 'android/app/src/main/res/drawable/**'
       - 'android/app/src/main/assets/**'
       - 'android/app/src/main/res/raw/**'
-      - 'android/core/src/test/resources/**'
+      - 'android/core/**'
       - '.github/workflows/web.yml'
   push:
     branches: [main]
