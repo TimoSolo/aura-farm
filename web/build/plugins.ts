@@ -1,6 +1,6 @@
 // Vite plugins for the web app. They run in Node at build time (and in the dev server).
 import { execFileSync } from 'node:child_process';
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { createReadStream, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { Resvg } from '@resvg/resvg-js';
 import type { Plugin } from 'vite';
@@ -56,6 +56,46 @@ export function androidAssets(): Plugin {
     generateBundle() {
       for (const [fileName, source] of Object.entries(make())) {
         this.emitFile({ type: 'asset', fileName, source });
+      }
+    },
+  };
+}
+
+const MEDIAPIPE_WASM = resolve(import.meta.dirname, '../node_modules/@mediapipe/tasks-vision/wasm');
+
+/**
+ * The files pose detection loads at run time, served from our own origin (never a CDN, so it works offline and nothing
+ * is fetched from Google; web/SPEC.md §3, §11): the model, read in place from the Android app so the two cannot drift,
+ * and MediaPipe's WebAssembly from its npm package.
+ */
+export const POSE_FILES: Record<string, string> = {
+  'models/pose_landmarker_lite.task': resolve(import.meta.dirname, '../../android/app/src/main/assets/pose_landmarker_lite.task'),
+  'mediapipe/vision_wasm_internal.js': join(MEDIAPIPE_WASM, 'vision_wasm_internal.js'),
+  'mediapipe/vision_wasm_internal.wasm': join(MEDIAPIPE_WASM, 'vision_wasm_internal.wasm'),
+};
+
+const CONTENT_TYPES: Record<string, string> = {
+  '.task': 'application/octet-stream',
+  '.js': 'text/javascript',
+  '.wasm': 'application/wasm',
+};
+
+export function poseAssets(): Plugin {
+  return {
+    name: 'aura-farm:pose-assets',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const name = req.url?.split('?')[0]?.slice(1) ?? '';
+        const file = POSE_FILES[name];
+        if (!file) return next();
+        res.setHeader('Content-Type', CONTENT_TYPES[name.slice(name.lastIndexOf('.'))] ?? 'application/octet-stream');
+        res.setHeader('Content-Length', String(statSync(file).size));
+        createReadStream(file).pipe(res);
+      });
+    },
+    generateBundle() {
+      for (const [fileName, file] of Object.entries(POSE_FILES)) {
+        this.emitFile({ type: 'asset', fileName, source: readFileSync(file) });
       }
     },
   };

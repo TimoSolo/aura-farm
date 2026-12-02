@@ -181,3 +181,142 @@ body {
   font-family: ui-monospace, Menlo, monospace;
   font-size: 10px;
 }
+
+/* --- The pose check (W2): the camera picture with the landmarks over it, and the numbers ----------------------- */
+.pose-check {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #000;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+@media (orientation: landscape) {
+  .pose-check {
+    flex-direction: row;
+  }
+}
+
+.pc-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Sized in CSS, never from JavaScript (web/SPEC.md §6): the frame keeps the video's shape inside whatever space there is. */
+.pc-frame {
+  position: relative;
+  max-width: 100%;
+  max-height: 100%;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 4 / 3;
+}
+
+@supports (width: 1cqw) {
+  .pc-stage {
+    container-type: size;
+  }
+  .pc-frame {
+    width: min(100cqw, 100cqh * var(--ar, 1.333));
+  }
+}
+
+.pc-frame.mirror {
+  transform: scaleX(-1);
+}
+
+.pc-frame video,
+.pc-frame canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pc-frame video {
+  object-fit: fill;
+  background: #111;
+}
+
+.pc-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  font-weight: 700;
+  font-style: italic;
+  text-transform: uppercase;
+}
+
+.pc-panel {
+  flex: none;
+  max-height: 45%;
+  overflow-y: auto;
+  padding: 12px 16px;
+  background: var(--hud-navy);
+  font-size: 13px;
+}
+
+@media (orientation: landscape) {
+  .pc-panel {
+    width: 300px;
+    max-height: none;
+  }
+}
+
+.pc-grade {
+  font-size: 28px;
+  font-weight: 900;
+  font-style: italic;
+  text-transform: uppercase;
+}
+
+.pc-numbers {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 12px;
+  margin: 8px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.pc-numbers dt {
+  color: var(--text-dim);
+}
+
+.pc-numbers dd {
+  margin: 0;
+  text-align: right;
+  font-family: ui-monospace, Menlo, monospace;
+}
+
+.pc-numbers dd.warn {
+  color: var(--hud-pink);
+}
+
+.pc-events {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.pc-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pc-buttons .hud-button {
+  font-size: 13px;
+  padding: 8px 20px;
+}

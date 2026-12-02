@@ -3,6 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- MediaPipe's web build posts usage statistics to odml.pa.googleapis.com every minute and has no switch to turn it
+         off. This blocks it on any host, the dev server included; public/_headers holds the full policy on Cloudflare.
+         See web/SPEC.md §11. -->
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'self'" />
     <title>Aura Farm</title>
     <meta name="description" content="A daily plank, timed and graded by your phone's camera, coached by a rubber chicken." />
     <meta name="theme-color" content="#0B1230" />

@@ -1,6 +1,6 @@
 # Aura Farm for the web: spec
 
-**Status: Draft, 2 Dec 2026. Owner: Tim.** W0 (the scaffold) and W1 (`core`) are built; the rest is not. Decisions still open are in §15.
+**Status: Draft, 2 Dec 2026. Owner: Tim.** W0 (the scaffold), W1 (`core`) and W2 (the pose check) are built; the rest is not. Decisions still open are in §15.
 
 This is a port of the Android app in this repository (`android/`, v0.7.0) to an installable web app (a PWA). The aim is to reach
 iPhones and anyone who won't sideload an APK. It is not a rewrite of the product. What the app does, the form rules and the visual
@@ -100,7 +100,8 @@ TypeScript in the same pull request, with the evidence in both comments.
   Try the **GPU delegate** first and fall back to CPU if it fails to start. Log which one ran in the pose log header. (The Android app
   runs on the CPU today, so the web may match it on speed.)
 - **The frame loop:** `requestVideoFrameCallback` where available, else `requestAnimationFrame`. Call `detectForVideo` with the
-  video frame's own timestamp. **Timestamps must strictly increase** or MediaPipe throws, the same guard `PoseAnalyzer.kt` has. Skip
+  video frame's own timestamp: its capture time (or presentation time), which is on the page's clock. Not `mediaTime`, which starts
+  again at 0 when the camera is flipped to a new stream while the detector, which outlives the flip, has already seen later times. **Timestamps must strictly increase** or MediaPipe throws, the same guard `PoseAnalyzer.kt` has. Skip
   a frame rather than queue one if detection has not finished.
 - **Landmarks** go to `core` normalised exactly as on Android (x right, y down, 0..1, possibly outside 0..1) with the video's aspect
   ratio, so `gradePlank` sees the same numbers.
@@ -217,9 +218,12 @@ and turning reminders off deletes the row.
 
 - Everything the app loads comes from its own origin: no CDN, no fonts, no analytics. A Content Security Policy enforces it:
   `default-src 'self'`, `connect-src 'self'` (plus nothing else), `worker-src 'self'`; `wasm-unsafe-eval` is needed for MediaPipe.
-- **Check MediaPipe's web build for network requests** before claiming anything: watch the network panel through a full session. On
-  Android the telemetry came in through a dependency; the web build may have its own. The CSP would block it either way, so also check
-  pose detection still works with the CSP on.
+- **MediaPipe's web build has its own telemetry** (found in W2, `@mediapipe/tasks-vision` 1.2.3): every task creates a logger that
+  posts usage statistics (which task, the running mode, timings) to `https://odml.pa.googleapis.com/v1/log` once a minute, with an API
+  key from inside the WASM. There is no option to turn it off. `connect-src 'self'` blocks it: once in `public/_headers` and once in a
+  `<meta>` tag in `index.html`, so it is blocked on any host, the dev server and self-hosted copies included. After the first blocked send,
+  MediaPipe stops trying (one console error). Pose detection works with the CSP on (checked in Chrome: GPU delegate, model and WASM
+  from our origin, no request to any other origin). Re-check this whenever MediaPipe is upgraded.
 - Same rule as Android: do not write "nothing leaves your phone" anywhere while reminders exist. Write what is true.
 
 ## 12. Testing
@@ -270,3 +274,4 @@ One small pull request per row, each with its tests. Tim checks each on a phone 
 5. **Should the Android app link to the web app** (or the other way round) for people moving between phones? Backups already work
    between them.
 6. **The debug readout**: upstream decision 5 applies here too. Proposed: hidden behind a long press on the version number.
+   For now (W2) the pose check is a plain button on the home screen, so it can be tried on phones; it moves when this is decided.

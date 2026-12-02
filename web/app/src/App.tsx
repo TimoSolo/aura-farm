@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import { PoseCheck } from './pose/PoseCheck.tsx';
 import { applyUpdate, isStoredOffline, onUpdateState, updateState } from './update.ts';
 
 function useUpdateState() {
@@ -29,8 +30,16 @@ export function UpdateBar({ suppressed = false }: { suppressed?: boolean }) {
   );
 }
 
-/** The home screen. For now (milestone W0) an installable shell: the session arrives in W3. */
+type Screen = 'home' | 'pose-check';
+
 export function App() {
+  const [screen, setScreen] = useState<Screen>('home');
+  if (screen === 'pose-check') return <PoseCheck onBack={() => setScreen('home')} />;
+  return <Home onPoseCheck={() => setScreen('pose-check')} />;
+}
+
+/** The home screen. For now an installable shell with the pose check (W2); the session arrives in W3. */
+function Home({ onPoseCheck }: { onPoseCheck: () => void }) {
   const [offline, setOffline] = useState(isStoredOffline);
   useEffect(() => {
     // The service worker takes control after the first load finishes caching.
@@ -50,6 +59,9 @@ export function App() {
           <p>The web version is being built.</p>
           <p>Planking arrives in a later update.</p>
         </div>
+        <button class="hud-button" onClick={onPoseCheck}>
+          <span>Pose check</span>
+        </button>
       </div>
       <footer class="home-footer">
         <span>{offline ? 'Stored on this device: opens offline' : 'Not stored for offline use yet'}</span>
