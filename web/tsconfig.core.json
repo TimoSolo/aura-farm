@@ -1,0 +1,6 @@
+{
+  // core is the port of android/core: no DOM, no browser or Worker APIs, so it runs in vitest, the Worker and the page.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "lib": ["ES2023"], "types": [] },
+  "include": ["core"]
+}

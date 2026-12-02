@@ -1,6 +1,6 @@
 # Aura Farm for the web: spec
 
-**Status: Draft, 2 Dec 2026. Owner: Tim.** Nothing here is built yet. Decisions still open are in §15.
+**Status: Draft, 2 Dec 2026. Owner: Tim.** W0 (the scaffold) is built; the rest is not. Decisions still open are in §15.
 
 This is a port of the Android app in this repository (`android/`, v0.7.0) to an installable web app (a PWA). The aim is to reach
 iPhones and anyone who won't sideload an APK. It is not a rewrite of the product. What the app does, the form rules and the visual
@@ -147,10 +147,15 @@ readout so it can be checked on real phones (§12).
 
 Taken from ai-den, where each of these was learned the hard way:
 
-- **Precache on install, stale-while-revalidate on fetch.** The deploy stamps the cache name with the commit and time, so every deploy
-  installs as a new worker and `activate` wipes the old cache.
-- **An installed app has no reload button**, so the home screen shows a bar, *A new version is ready: Update*, on `controllerchange`.
-  It is a prompt, never an automatic reload: a reload mid-plank would throw the plank away. Never show it during a session.
+- **Precache the whole build on install, cache-first on fetch.** The build stamps the cache name with the commit and time, so every
+  deploy installs as a new worker and `activate` wipes the old cache. (Not stale-while-revalidate as in ai-den: every file belongs to
+  exactly one build, so refreshing it gains nothing and would fetch the 5.8 MB model again on every open.) Install is all or
+  nothing: a build with a file missing does not install.
+- **The new worker waits** instead of taking over (no `skipWaiting` on install): a page mid-plank on an old build whose files had
+  been swapped under it could break. It takes over when the user taps Update, or when every window of the app has closed.
+- **An installed app has no reload button**, so the home screen shows a bar, *A new version is ready: Update*, when a new worker is
+  waiting (or when another window already switched). It is a prompt, never an automatic reload: a reload mid-plank would throw the
+  plank away. Never show it during a session.
 - **A first install is not an update.** Read `navigator.serviceWorker.controller` before registering and stay quiet if there was none.
 - Call `reg.update()` on load, on return to the foreground and when the connection comes back.
 - Serve `/sw.js` with `Cache-Control: no-cache`. **Check the zone's Browser Cache TTL** (Respect Existing Headers, or a Cache Rule for

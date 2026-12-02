@@ -8,3 +8,6 @@ __pycache__/
 *.pyc
 .kotlin/
 android/.kotlin/
+web/node_modules/
+web/dist/
+web/.wrangler/

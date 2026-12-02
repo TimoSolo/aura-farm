@@ -1,0 +1,10 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "aura-farm",
+	"main": "worker/src/index.ts",
+	"compatibility_date": "2026-11-01",
+	// The built app (npm run build). Files are served before the Worker runs; _headers sets the cache and security
+	// headers. No route yet: the domain for Tim's copy is an open decision (web/SPEC.md §15). Deploys wait for Tim's go.
+	"assets": { "directory": "./dist", "binding": "ASSETS" },
+	"observability": { "enabled": true }
+}

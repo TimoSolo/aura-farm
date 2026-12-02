@@ -1,0 +1,17 @@
+# Response headers for Cloudflare's static assets (web/SPEC.md §9, §11).
+
+# The browser checks this URL for a new version: it must never come from a cache. Also check the zone's Browser Cache
+# TTL is "Respect Existing Headers" (or add a Cache Rule for /sw.js): on 7vn.dev it is 4 hours and overrides this.
+/sw.js
+  Cache-Control: no-cache
+
+# Hashed file names: a new build has new names, so these can be kept for good.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Everything the app loads comes from its own origin. 'wasm-unsafe-eval' is for MediaPipe's WebAssembly (from W2).
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(self), accelerometer=(self), gyroscope=(self), magnetometer=(self), screen-wake-lock=(self), fullscreen=(self), microphone=(), geolocation=(), payment=(), usb=()

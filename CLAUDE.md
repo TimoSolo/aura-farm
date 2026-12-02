@@ -25,6 +25,16 @@ gradle :app:testDebugUnitTest --tests '*ScreenshotTest*'  # render screens to PN
 gradle :app:assembleRelease -PversionName=0.7.0 -PversionCode=700
 ```
 
+The web app (`web/`, Node 24+):
+
+```
+cd web
+npm install
+npm run check      # typecheck, lint, vitest, build: what CI runs
+npm run dev        # Vite dev server (no service worker in dev)
+npm run preview    # build, then serve through the Worker with wrangler, as deployed (service worker on)
+```
+
 There is **no Gradle wrapper**: use `gradle` (8.14.3). The app is **arm64 only**, so it cannot run on an x86 emulator.
 
 ## Rules of the house

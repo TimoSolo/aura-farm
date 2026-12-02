@@ -1,0 +1,6 @@
+{
+  // The service worker runs in its own global scope, so it gets WebWorker types and not DOM.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "lib": ["ES2023", "WebWorker"], "types": [] },
+  "include": ["app/sw.ts"]
+}

@@ -1,0 +1,183 @@
+/* The game-HUD vocabulary (docs/DESIGN.md "Visual language"; android app/Hud.kt): slanted tiles at one fixed lean,
+   hard offset shadows, bold italic capitals, a deep navy backdrop, yellow for the main action, blue for secondary,
+   hot pink for stop, cyan edges, gold for the streak. The home screen is navy whatever the system theme says. */
+:root {
+  --hud-navy: #0b1230;
+  --hud-blue: #2338a8;
+  --hud-cyan: #4fd8ff;
+  --hud-yellow: #ffe000;
+  --hud-pink: #ff3d77;
+  --hud-shadow: #04081a;
+  --hud-lean: 14px;
+  --text: #ffffff;
+  --text-dim: rgb(255 255 255 / 0.6);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--hud-navy);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  background: var(--hud-navy);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.home {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right)) env(safe-area-inset-bottom)
+    max(16px, env(safe-area-inset-left));
+}
+
+.home-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  text-align: center;
+}
+
+.mascot {
+  width: min(46vw, 34vh, 220px);
+  height: auto;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(36px, 11vw, 64px);
+  font-weight: 900;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  text-shadow: 3px 4px 0 var(--hud-shadow);
+}
+
+/* A slanted tile: the top edge is shifted right by --hud-lean, so every tile leans the same whatever its size.
+   Drawn in three layers so the clip does not cut them: the element casts the hard shadow (a filter, unclipped),
+   ::before is the edge colour in the full shape, ::after the fill inset by the edge width. */
+.hud-panel,
+.hud-button {
+  --fill: var(--hud-blue);
+  --edge: var(--hud-cyan);
+  --edge-width: 2px;
+  position: relative;
+  isolation: isolate;
+  background: none;
+  border: 0;
+  filter: drop-shadow(3px 4px 0 var(--hud-shadow));
+}
+
+.hud-panel::before,
+.hud-panel::after,
+.hud-button::before,
+.hud-button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--edge);
+  clip-path: polygon(var(--hud-lean) 0, 100% 0, calc(100% - var(--hud-lean)) 100%, 0 100%);
+}
+
+.hud-panel::after,
+.hud-button::after {
+  --e: var(--edge-width);
+  background: var(--fill);
+  clip-path: polygon(
+    calc(var(--hud-lean) + var(--e)) var(--e),
+    calc(100% - var(--e)) var(--e),
+    calc(100% - var(--hud-lean) - var(--e)) calc(100% - var(--e)),
+    var(--e) calc(100% - var(--e))
+  );
+}
+
+.hud-panel {
+  max-width: 340px;
+  padding: 14px 32px;
+  font-weight: 700;
+  font-style: italic;
+  text-transform: uppercase;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.hud-panel p {
+  margin: 0;
+}
+
+.hud-button {
+  --fill: var(--hud-yellow);
+  --edge: var(--hud-yellow);
+  padding: 10px 28px;
+  font: inherit;
+  font-weight: 900;
+  font-style: italic;
+  text-transform: uppercase;
+  color: var(--hud-navy);
+  cursor: pointer;
+  transition: transform 80ms;
+}
+
+.hud-button.blue {
+  --fill: var(--hud-blue);
+  --edge: var(--hud-cyan);
+  color: var(--text);
+}
+
+.hud-button:active {
+  transform: scale(0.95, 0.9);
+}
+
+.hud-button:disabled {
+  opacity: 0.7;
+}
+
+.update-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 8px 8px 8px 16px;
+  border: 2px solid var(--hud-cyan);
+  background: rgb(35 56 168 / 0.5);
+  font-weight: 700;
+  font-style: italic;
+  text-transform: uppercase;
+  font-size: 14px;
+}
+
+.home-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 12px 0;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.home-footer .build {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 10px;
+}
