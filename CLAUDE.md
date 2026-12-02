@@ -12,6 +12,8 @@ Kotlin, Jetpack Compose, CameraX. Start with [README.md](README.md), then [docs/
 
 - `android/core`: plain Kotlin/JVM. Rules, maths, file formats. **No Android classes.** Unit tests.
 - `android/app`: Compose UI, CameraX, MediaPipe, sensors, notifications, files. Screenshot tests (Paparazzi).
+- `web/`: the web app (PWA) port, in progress. **Read [web/SPEC.md](web/SPEC.md) before working there.** `web/core` is a file-for-file
+  TypeScript port of `android/core`; a threshold or format change is made in both, in the same change.
 - `tools/`: Python (stdlib) generators for the icon, mascot and sounds. `docs/`: the documentation. `coach.py`: an old Python prototype, unused.
 
 ## Commands

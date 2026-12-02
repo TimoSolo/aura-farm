@@ -25,6 +25,11 @@ installs *next to* the old one rather than over it. To bring your planks with yo
 **Back up data**, install Aura Farm, open its menu and tap **Restore data**, then uninstall the old app so you don't get
 reminders twice. See [docs/RELEASING.md](docs/RELEASING.md#the-package-name-change) for the detail.
 
+## On the web
+
+A web version you can add to your home screen on Android or iPhone is being built in [`web/`](web/). The plan is in
+[web/SPEC.md](web/SPEC.md).
+
 ## What it does
 
 - **A session** switches the phone to landscape and shows the camera as a viewfinder with a ghost target skeleton to get into.
