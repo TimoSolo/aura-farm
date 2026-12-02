@@ -19,7 +19,8 @@ import {
   type TrackerEvent,
 } from '../../../core/index.ts';
 import { cameraCount, keepScreenOn, openCamera, stopCamera, type Facing } from './camera.ts';
-import { createPoseDetector, type Delegate, type PoseDetector } from './detector.ts';
+import { modelLoadProgress, sharedDetector } from '../session/SessionScreen.tsx';
+import { type Delegate, type PoseDetector } from './detector.ts';
 import { PoseLoop, type PoseFrame } from './loop.ts';
 
 /** What the panel shows, refreshed a few times a second (the drawing runs every frame). */
@@ -143,9 +144,12 @@ export function PoseCheck({ onBack }: { onBack: () => void }) {
     (async () => {
       try {
         if (!detectorRef.current) {
-          detectorRef.current = await createPoseDetector((p) => {
-            if (!cancelled) setStatus({ kind: 'loading', progress: p });
-          });
+          const progress = setInterval(() => !cancelled && setStatus({ kind: 'loading', progress: modelLoadProgress() }), 200);
+          try {
+            detectorRef.current = await sharedDetector();
+          } finally {
+            clearInterval(progress);
+          }
         }
         if (cancelled) return;
         stream = await openCamera(facing);
@@ -200,8 +204,7 @@ export function PoseCheck({ onBack }: { onBack: () => void }) {
     };
   }, [facing, restart]);
 
-  // The detector outlives a camera flip; it is closed when the screen goes.
-  useEffect(() => () => detectorRef.current?.close(), []);
+  // The detector is shared with the session and lives as long as the app (loaded once).
 
   const copyLog = async () => {
     const text = logRef.current.render();

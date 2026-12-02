@@ -1,6 +1,6 @@
 # Aura Farm for the web: spec
 
-**Status: Draft, 2 Dec 2026. Owner: Tim.** W0 (the scaffold), W1 (`core`) and W2 (the pose check) are built; the rest is not. Decisions still open are in §15.
+**Status: Draft, 2 Dec 2026. Owner: Tim.** W0 (the scaffold), W1 (`core`), W2 (the pose check) and W3 (the session) are built; the rest is not. Until W4 the win beat ends with a Done button where Android shows the card. Decisions still open are in §15.
 
 This is a port of the Android app in this repository (`android/`, v0.7.0) to an installable web app (a PWA). The aim is to reach
 iPhones and anyone who won't sideload an APK. It is not a rewrite of the product. What the app does, the form rules and the visual
@@ -52,7 +52,11 @@ draws, plays, schedules and stores. `core` must never import from `app` or touch
 (reminder text, streaks) and in the browser.
 
 Assets are **not copied** out of `android/`. The build reads the pose model (`android/app/src/main/assets/pose_landmarker_lite.task`)
-and the four sounds (`android/app/src/main/res/raw/*.wav`) from where they are, so the two apps cannot drift apart. The MediaPipe
+and the four sounds (`android/app/src/main/res/raw/*.wav`) from where they are, so the two apps cannot drift apart. The same goes for the
+icon and the mascot (drawn from the Android vector drawables) and the session's drawing, which is ported function for
+function from the Compose code (`app/src/draw/`), down to the hash behind every wobble (`rnd`, checked against Java).
+The session's logic (`app/src/session/session.ts`, from `CoachViewModel`) takes its clock, sounds and storage as
+arguments, so its flows are tested in vitest. The MediaPipe
 WebAssembly files come from the `@mediapipe/tasks-vision` npm package and are served from our own origin, never a CDN, so offline works
 and no request leaves for Google (§11).
 
@@ -93,7 +97,7 @@ TypeScript in the same pull request, with the evidence in both comments.
 
 ## 5. Camera and pose detection
 
-- **Camera:** `getUserMedia({ video: { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } } })`, front camera by default
+- **Camera:** `getUserMedia({ video: { facingMode, width: { ideal: 1280 }, height: { ideal: 960 }, aspectRatio: { ideal: 4 / 3 } } })` (4:3 as on Android, which leaves the side of a landscape screen for the controls), front camera by default
   with a flip button, as on Android. The picture is mirrored for the front camera, and the `mirror=` flag in the recording header
   follows suit.
 - **Pose:** `PoseLandmarker` from `@mediapipe/tasks-vision`, the same `pose_landmarker_lite` model, `runningMode: "VIDEO"`, one person.

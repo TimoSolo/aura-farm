@@ -2,6 +2,7 @@
 // It grows with the app: the live phase, the tracker state, the last grade and the frame rate arrive with the session.
 import type { PlankGrade, TrackerEvent } from '../../core/index.ts';
 import type { Delegate } from './pose/detector.ts';
+import type { Session } from './session/session.ts';
 import { isStoredOffline, updateState, type UpdateState } from './update.ts';
 
 /** window.AF.pose: the live pose state while the pose check is open. */
@@ -19,8 +20,10 @@ export interface PoseDebug {
 
 export interface DebugHandle {
   build: string;
-  phase: 'home' | 'pose-check';
+  phase: 'home' | 'pose-check' | 'session';
   pose?: PoseDebug;
+  /** The session: its state (phase, elapsed, the latest pose) and its pose log. */
+  session?: Session;
   readonly update: UpdateState;
   readonly offline: boolean;
 }

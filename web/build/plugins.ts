@@ -62,9 +62,10 @@ export function androidAssets(): Plugin {
 }
 
 const MEDIAPIPE_WASM = resolve(import.meta.dirname, '../node_modules/@mediapipe/tasks-vision/wasm');
+const ANDROID_RAW = resolve(import.meta.dirname, '../../android/app/src/main/res/raw');
 
 /**
- * The files pose detection loads at run time, served from our own origin (never a CDN, so it works offline and nothing
+ * The files the app loads at run time, served from our own origin (never a CDN, so it works offline and nothing
  * is fetched from Google; web/SPEC.md §3, §11): the model, read in place from the Android app so the two cannot drift,
  * and MediaPipe's WebAssembly from its npm package.
  */
@@ -72,12 +73,18 @@ export const POSE_FILES: Record<string, string> = {
   'models/pose_landmarker_lite.task': resolve(import.meta.dirname, '../../android/app/src/main/assets/pose_landmarker_lite.task'),
   'mediapipe/vision_wasm_internal.js': join(MEDIAPIPE_WASM, 'vision_wasm_internal.js'),
   'mediapipe/vision_wasm_internal.wasm': join(MEDIAPIPE_WASM, 'vision_wasm_internal.wasm'),
+  // the chicken's four sounds, read in place from the Android app too
+  'sounds/cluck_quiet_loop.wav': join(ANDROID_RAW, 'cluck_quiet_loop.wav'),
+  'sounds/cluck_loud.wav': join(ANDROID_RAW, 'cluck_loud.wav'),
+  'sounds/squawk.wav': join(ANDROID_RAW, 'squawk.wav'),
+  'sounds/bwaaak.wav': join(ANDROID_RAW, 'bwaaak.wav'),
 };
 
 const CONTENT_TYPES: Record<string, string> = {
   '.task': 'application/octet-stream',
   '.js': 'text/javascript',
   '.wasm': 'application/wasm',
+  '.wav': 'audio/wav',
 };
 
 export function poseAssets(): Plugin {

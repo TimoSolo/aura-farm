@@ -320,3 +320,477 @@ body {
   font-size: 13px;
   padding: 8px 20px;
 }
+
+/* --- More HUD tiles (Hud.kt) ------------------------------------------------------------------------------------ */
+.hud-button.pink {
+  --fill: var(--hud-pink);
+  --edge: #ffb3cc;
+  color: #fff;
+}
+
+.hud-button.big {
+  font-size: 18px;
+  padding: 12px 34px;
+}
+
+.hud-button.wide {
+  width: 100%;
+}
+
+.hud-timer,
+.hud-tag,
+.hud-banner {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 900;
+  font-style: italic;
+  filter: drop-shadow(3px 4px 0 var(--hud-shadow));
+}
+
+.hud-timer::before,
+.hud-banner::before,
+.hud-timer::after,
+.hud-banner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: polygon(var(--hud-lean) 0, 100% 0, calc(100% - var(--hud-lean)) 100%, 0 100%);
+}
+
+.hud-timer {
+  height: 64px;
+  padding: 0 30px;
+  font-size: 38px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-timer::before {
+  background: var(--hud-cyan);
+}
+
+.hud-timer::after,
+.hud-banner::after {
+  --e: 2px;
+  background: rgb(11 18 48 / 0.92);
+  clip-path: polygon(
+    calc(var(--hud-lean) + var(--e)) var(--e),
+    calc(100% - var(--e)) var(--e),
+    calc(100% - var(--hud-lean) - var(--e)) calc(100% - var(--e)),
+    var(--e) calc(100% - var(--e))
+  );
+}
+
+.hud-timer.reached {
+  color: #ffd54f;
+}
+
+.hud-timer.reached::before {
+  background: #ffc107;
+}
+
+.hud-tag {
+  max-width: min(92vw, 560px);
+  font-size: 16px;
+  font-weight: 800;
+  background: rgb(11 18 48 / 0.78);
+  clip-path: polygon(var(--hud-lean) 0, 100% 0, calc(100% - var(--hud-lean)) 100%, 0 100%);
+  filter: none;
+  border-left: 6px solid var(--hud-cyan);
+  padding: 9px 26px 9px 14px;
+}
+
+.hud-banner {
+  height: 78px;
+  padding: 0 48px;
+  font-size: clamp(22px, 5vw, 34px);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #14183a;
+  white-space: nowrap;
+  filter: drop-shadow(4px 6px 0 var(--hud-navy));
+}
+
+.hud-banner::before {
+  background: #fff6a0;
+}
+
+.hud-banner::after {
+  --e: 3px;
+  background: var(--hud-yellow);
+}
+
+/* --- Camera-app controls (CameraControls.kt) ----------------------------------------------------------------- */
+.cam-round {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(71 71 71 / 0.6);
+  color: #fff;
+  font-size: 11px;
+  cursor: pointer;
+  transition: transform 80ms;
+}
+
+.cam-round:active {
+  transform: scale(0.92);
+}
+
+.cam-shutter {
+  width: 88px;
+  height: 88px;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.cam-shutter span {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background: #e5533d;
+  transition: width 80ms, height 80ms;
+}
+
+.cam-shutter:active span {
+  width: 52px;
+  height: 52px;
+}
+
+.cam-stop {
+  width: 72px;
+  height: 72px;
+  border: 0;
+  border-radius: 36px;
+  background: rgb(71 71 71 / 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.cam-stop span {
+  width: 26px;
+  height: 26px;
+  border-radius: 5px;
+  background: #fff;
+}
+
+.cam-pill {
+  border-radius: 999px;
+  background: #e5533d;
+  padding: 8px 22px;
+  font-size: 26px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.cam-pill.reached {
+  background: #ffb300;
+  color: #2b1b00;
+}
+
+.cam-hint {
+  max-width: 420px;
+  border-radius: 20px;
+  background: rgb(0 0 0 / 0.6);
+  padding: 8px 16px;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.cam-modes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+
+.cam-modes span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  color: rgb(255 255 255 / 0.55);
+}
+
+.cam-modes span.on {
+  color: #fff;
+  font-weight: 900;
+}
+
+progress.hold {
+  width: 180px;
+  height: 4px;
+  margin-top: 8px;
+  appearance: none;
+  border: 0;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.25);
+  overflow: hidden;
+}
+
+progress.hold::-webkit-progress-bar {
+  background: rgb(255 255 255 / 0.25);
+}
+
+progress.hold::-webkit-progress-value {
+  background: var(--hud-cyan);
+}
+
+progress.hold::-moz-progress-bar {
+  background: var(--hud-cyan);
+}
+
+/* --- The session ------------------------------------------------------------------------------------------ */
+/* Other screens follow the system theme on Android; the session without the camera does here too. */
+.session {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: var(--session-bg, #10131c);
+}
+
+@media (prefers-color-scheme: light) {
+  .session:not(.on-cam) {
+    --session-bg: #f4f1ea;
+    color: #1b1b1b;
+  }
+}
+
+.session.on-cam {
+  background: #000;
+  color: #fff;
+}
+
+.sx-layers,
+.sx-fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The camera picture: the whole frame at its own shape, pinned to the left; the rest of the screen is for the controls.
+   Sized in CSS (web/SPEC.md §6). Its zoom-away is a transform on the full-screen layer, as Compose scales the layer. */
+.sx-camera {
+  container-type: size;
+  transform-origin: 50% 50%;
+}
+
+.sx-frame {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: min(100cqw, 100cqh * var(--ar, 1.333));
+  aspect-ratio: var(--ar, 1.333);
+}
+
+.sx-frame video {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+}
+
+video.mirror {
+  transform: scaleX(-1);
+}
+
+.sx-clock {
+  position: absolute;
+  left: max(8px, env(safe-area-inset-left));
+  bottom: max(8px, env(safe-area-inset-bottom));
+  font-size: 11px;
+  color: rgb(255 255 255 / 0.7);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.side-hud {
+  position: absolute;
+  inset: 0;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
+  pointer-events: none;
+}
+
+.side-hud > * {
+  pointer-events: auto;
+}
+
+.side-top {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: 90%;
+}
+
+.side-stop {
+  position: absolute;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+}
+
+.side-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: max(4px, env(safe-area-inset-right));
+  width: calc(var(--panel) - 12px);
+  display: flex;
+  align-items: center;
+}
+
+.side-col {
+  flex: 1;
+  height: 100%;
+  padding: max(20px, env(safe-area-inset-top)) 0 max(20px, env(safe-area-inset-bottom)) 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.side-row {
+  display: flex;
+  gap: 10px;
+}
+
+.side-log {
+  height: 44px;
+}
+
+.col-hud {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+  color: #fff;
+}
+
+.col-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.col-chicken {
+  width: 56px;
+  height: 110px;
+}
+
+.col-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.col-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.col-extras {
+  display: flex;
+  gap: 8px;
+}
+
+.col-extras .hud-button {
+  flex: 1;
+}
+
+.turn-sideways {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 24px;
+  background: var(--hud-navy);
+  color: #fff;
+  text-align: center;
+}
+
+.turn-sideways img {
+  width: 80px;
+  transform: rotate(-90deg);
+  animation: af-turn 2.4s ease-in-out infinite;
+}
+
+@keyframes af-turn {
+  0%,
+  30% {
+    transform: rotate(0deg);
+  }
+  60%,
+  100% {
+    transform: rotate(-90deg);
+  }
+}
+
+.turn-sideways .hud-banner {
+  font-size: clamp(16px, 5vw, 24px);
+  height: 60px;
+  padding: 0 30px;
+}
+
+.turn-sideways p {
+  max-width: 320px;
+  margin: 0;
+  font-size: 15px;
+  color: var(--text-dim);
+}
+
+/* --- The win beat ------------------------------------------------------------------------------------------- */
+.win-beat {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+}
+
+.win-banner {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  transform: translateX(-900px);
+  opacity: 0;
+  transition: transform 380ms ease-out, opacity 380ms;
+}
+
+.win-banner.in {
+  transform: none;
+  opacity: 1;
+}

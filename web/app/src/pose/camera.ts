@@ -1,12 +1,14 @@
 // The camera (web/SPEC.md §5): front by default with a flip, as on Android. The picture MediaPipe sees is never
 // mirrored; the front camera's preview is mirrored on screen only (CSS), and the recording's mirror= flag follows that.
+// 4:3, as Android asks CameraX for (RATIO_4_3): it is the sensor's own shape on phones, and in landscape it leaves the
+// side of the screen for the controls. The layout follows whatever shape the camera actually gives.
 
 export type Facing = 'user' | 'environment';
 
 export async function openCamera(facing: Facing): Promise<MediaStream> {
   return navigator.mediaDevices.getUserMedia({
     audio: false,
-    video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } },
+    video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 960 }, aspectRatio: { ideal: 4 / 3 } },
   });
 }
 
